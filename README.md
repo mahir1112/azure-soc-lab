@@ -2,24 +2,52 @@
 
 ## Objective
 
-Built a Security Operations Center (SOC) lab environment in Microsoft Azure to simulate real-world security monitoring, threat detection, and incident response workflows.
+Built a Security Operations Center (SOC) lab environment in Microsoft Azure to simulate real-world security monitoring, threat detection, and incident response workflows. This project demonstrates hands-on experience with cloud SIEM deployment, log ingestion, and security analytics.
 
 ## Skills Demonstrated
 
-- Cloud security architecture and deployment (Azure)
-- Security Information and Event Management (SIEM) configuration
-- Network security monitoring and threat detection
-- Incident response and investigation
+- Cloud security architecture and deployment (Microsoft Azure)
+- SIEM deployment and configuration (Microsoft Sentinel)
+- Log Analytics workspace setup and log ingestion
+- Windows security event collection via Data Collection Rules (DCR)
+- Network segmentation and secure remote access (Azure Bastion)
 - Infrastructure as Code (ARM Templates)
+- KQL (Kusto Query Language) for security analytics
 
 ## Architecture
 
-| Component | Purpose |
-|-----------|---------|
-| **Resource Group** | `RG-SOC-LAB` — Contains all SOC lab resources |
-| *(add your resources below)* | |
+```
+┌─────────────────────────────────────────────────────────┐
+│                  Resource Group: RG-SOC-LAB              │
+│                    Region: North Europe                  │
+│                                                         │
+│  ┌─────────────────┐    ┌──────────────────────────┐    │
+│  │  Virtual Network │    │  Log Analytics Workspace  │    │
+│  │  vnet-soc-labs   │    │  logss-soc-lab            │    │
+│  │  10.0.0.0/16     │    │                          │    │
+│  │                  │    │  ┌──────────────────────┐ │    │
+│  │  ┌────────────┐  │    │  │ Microsoft Sentinel   │ │    │
+│  │  │ Default    │  │    │  │ (SecurityInsights)   │ │    │
+│  │  │ Subnet     │  │    │  └──────────────────────┘ │    │
+│  │  └────────────┘  │    └────────────┬─────────────┘    │
+│  └────────┬─────────┘                 │                  │
+│           │                           │                  │
+│  ┌────────┴─────────┐    ┌────────────┴─────────────┐    │
+│  │  Azure Bastion   │    │  Data Collection Rule     │    │
+│  │  (Developer SKU) │    │  DCR-windowsss            │    │
+│  │  Secure RDP/SSH  │    │  Windows Security Events  │    │
+│  └──────────────────┘    └──────────────────────────┘    │
+└─────────────────────────────────────────────────────────┘
+```
 
-> **TODO:** Add your specific resources here — e.g., Microsoft Sentinel, Log Analytics Workspace, Virtual Machines, Network Security Groups, etc.
+| Component | Resource Name | Purpose |
+|-----------|--------------|---------|
+| **Resource Group** | `RG-SOC-LAB` | Contains all SOC lab resources |
+| **Virtual Network** | `vnet-soc-labs` | Network isolation for lab VMs (10.0.0.0/16) |
+| **Azure Bastion** | `vnet-soc-labs-bastion` | Secure remote access to VMs without public IPs |
+| **Log Analytics Workspace** | `logss-soc-lab` | Centralized log collection and query engine |
+| **Microsoft Sentinel** | `SecurityInsights(logss-soc-lab)` | Cloud-native SIEM for threat detection & response |
+| **Data Collection Rule** | `DCR-windowsss` | Collects Windows Security Events from monitored VMs |
 
 ## Setup & Deployment
 
@@ -29,42 +57,56 @@ Built a Security Operations Center (SOC) lab environment in Microsoft Azure to s
 
 ### Deploy via ARM Template
 ```bash
+# Create the resource group
+az group create --name RG-SOC-LAB --location northeurope
+
+# Deploy the infrastructure
 az deployment group create \
   --resource-group RG-SOC-LAB \
-  --template-file arm-templates/template.json \
-  --parameters arm-templates/parameters.json
+  --template-file arm-templates/template.json
 ```
 
-## Lab Walkthrough
+### Manual Setup
+1. Create a Resource Group in North Europe
+2. Deploy a Virtual Network with a default subnet
+3. Enable Azure Bastion for secure VM access
+4. Create a Log Analytics Workspace
+5. Enable Microsoft Sentinel on the workspace
+6. Configure Data Collection Rules for Windows Security Events
 
-> **TODO:** Describe the lab exercises you performed. For example:
-> 1. Deployed a honeypot VM to attract brute-force attacks
-> 2. Configured Log Analytics to ingest security logs
-> 3. Created Microsoft Sentinel analytics rules for threat detection
-> 4. Investigated alerts and performed incident response
-> 5. Mapped attacks using geo-location data
+## Lab Components
 
-## Screenshots
+### Microsoft Sentinel (SIEM)
+- Deployed as the primary SIEM solution on top of Log Analytics
+- Configured to ingest and analyze security events
+- Enables creation of analytics rules, workbooks, and automated responses
 
-> **TODO:** Add screenshots from your Azure Portal showing:
-> - SOC Lab architecture / resource group overview
-> - Sentinel dashboard or workbooks
-> - Alert investigations
-> - Any custom queries (KQL) you wrote
+### Log Analytics Workspace
+- Central repository for all security logs
+- Configured with 30-day retention
+- Pre-built saved searches for log management and security analysis
+- Supports KQL queries for threat hunting
 
-Place screenshots in the `screenshots/` folder and reference them like:
-```markdown
-![Description](screenshots/your-screenshot.png)
-```
+### Data Collection Rule (Windows Events)
+- Collects Windows Security Events from monitored VMs
+- Streams data directly to the Log Analytics workspace
+- Tagged and managed by Sentinel
+
+### Azure Bastion
+- Developer SKU for cost-effective secure access
+- Eliminates need for public IPs on lab VMs
+- Provides RDP/SSH access through the Azure Portal
 
 ## Technologies Used
 
-- Microsoft Azure
-- Microsoft Sentinel (SIEM)
-- Log Analytics Workspace
-- Azure Virtual Machines
-- Network Security Groups
-- KQL (Kusto Query Language)
+- **Microsoft Azure** — Cloud platform
+- **Microsoft Sentinel** — Cloud-native SIEM & SOAR
+- **Log Analytics Workspace** — Log ingestion and KQL query engine
+- **Azure Bastion** — Secure remote access
+- **Azure Virtual Network** — Network segmentation
+- **Data Collection Rules** — Windows event log collection
+- **ARM Templates** — Infrastructure as Code
+- **KQL** — Kusto Query Language for security analytics
 
 ## Author
 
