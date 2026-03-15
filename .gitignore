@@ -1,0 +1,24 @@
+# Byte-compiled
+__pycache__/
+*.py[cod]
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Azure secrets — NEVER commit these
+*.publishsettings
+*.azureauth
+.env
+*.tfstate
+*.tfstate.backup
+
+# Editor files
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Sensitive parameters — review before committing
+# parameters.json may contain passwords or keys — sanitize before pushing!
