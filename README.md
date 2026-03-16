@@ -162,6 +162,12 @@ az deployment group create \
 ![VM Overview](screenshots/vm-corp-nets.png)
 ![VM Resource Visualizer](screenshots/vm-resource-visualizer.png)
 
+### Honeypot Exposure Configuration
+- The `CORP-NETs` lab VM was intentionally exposed to inbound internet traffic to attract opportunistic scans and authentication attempts.
+- A Network Security Group associated with the VM included a permissive custom inbound rule at priority `100`, increasing the attack surface for realistic telemetry generation.
+- This exposure design helped generate failed logon activity, reconnaissance attempts, and Windows Security Events that were collected by the Azure Monitor Agent and forwarded into Log Analytics and Microsoft Sentinel.
+- The honeypot configuration directly supports the detection pipeline demonstrated elsewhere in this project: exposed host -> Windows event generation -> DCR ingestion -> Log Analytics -> Sentinel investigation.
+
 ### Azure Bastion
 - Developer SKU for cost-effective secure access
 - Eliminates need for public IPs on lab VMs
